@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>VoiceBridge Admin — Phrases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,500&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf9f6;--ink:#0e1e3a;--muted:#5b6b84;--faint:#8a97ab;--blue:#0a5cff;--red:#d92d20;--line:#e4e1d8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.05rem}.logo span{color:var(--faint);font-weight:600}
+.top a{color:var(--blue);font-weight:700;text-decoration:none;font-size:.92rem}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-top:44px}
+h1{font-size:clamp(2rem,5vw,3rem);margin:8px 0 6px;letter-spacing:-.02em}
+h1 em{font-family:Newsreader,serif;font-style:italic;font-weight:500}
+.sub{color:var(--muted);margin:0 0 28px;max-width:560px;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stat b{display:block;font-size:1.7rem;letter-spacing:-.02em}
+.stat span{color:var(--faint);font-size:.82rem;font-weight:700}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+.panel h2{margin:0 0 14px;font-size:1.05rem}
+form.add{display:grid;grid-template-columns:1fr 180px auto;gap:10px}
+input,select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;min-height:50px;width:100%}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:800;background:var(--blue);color:#fff;cursor:pointer;min-height:50px}
+.toolbar{display:grid;grid-template-columns:1fr 200px;gap:10px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:13px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.cat{font-size:.78rem;font-weight:800;color:var(--blue)}
+.actions{display:flex;gap:6px;justify-content:flex-end}
+.actions button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 12px;font:inherit;font-weight:700;font-size:.8rem;color:var(--ink);cursor:pointer;min-height:36px}
+.actions button:hover{border-color:var(--blue);color:var(--blue)}
+.actions .del:hover{border-color:var(--red);color:var(--red)}
+.status{color:var(--faint);font-size:.92rem;margin:12px 2px 0}
+@media(max-width:640px){form.add,.toolbar{grid-template-columns:1fr}th:nth-child(1),td:nth-child(1){display:none}}
+
+.lock{max-width:420px;margin:12vh auto 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px}
+.lock h1{font-size:1.8rem}.lock form{display:grid;gap:10px;margin-top:16px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lock" id="lock">
+    <div class="mono" style="margin-top:0">VoiceBridge Admin</div>
+    <h1>Enter <em>password.</em></h1>
+    <p class="sub" style="margin-bottom:0">Only the admin can add, edit or delete phrases.</p>
+    <form id="loginForm">
+      <input id="loginPassword" type="password" placeholder="Admin password" required aria-label="Admin password" autocomplete="current-password">
+      <button class="btn" type="submit">Unlock admin</button>
+    </form>
+    <p class="status" id="loginStatus"></p>
+  </div>
+  <div id="dashboard" class="hidden">
+  <div class="top">
+    <div class="logo">VoiceBridge <span>/ Admin</span></div>
+    <div><a href="/">View website</a> &nbsp;·&nbsp; <a href="/docs">API docs</a></div>
+  </div>
+
+  <div class="mono">Backend dashboard</div>
+  <h1>Phrase <em>manager.</em></h1>
+  <p class="sub">Everything saved in the database, in one place. Add, edit, delete, or hear any phrase. Changes show on the website straight away.</p>
+
+  <div class="stats">
+    <div class="stat"><b id="statTotal">–</b><span>Total phrases</span></div>
+    <div class="stat"><b id="statCats">–</b><span>Categories</span></div>
+    <div class="stat"><b id="statHealth">–</b><span>Backend</span></div>
+  </div>
+
+  <div class="panel">
+    <h2 id="formTitle">Add a phrase</h2>
+    <form class="add" id="phraseForm">
+      <input id="phraseText" type="text" placeholder="Type a phrase" maxlength="300" required aria-label="Phrase text">
+      <select id="phraseCategory" aria-label="Category">
+        <option>Saved</option><option>Daily</option><option>Food</option>
+        <option>Health</option><option>School</option><option>Family</option><option>Emergency</option>
+      </select>
+      <button class="btn" type="submit" id="submitBtn">Save phrase</button>
+    </form>
+    <p class="status" id="formStatus"></p>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search phrases" aria-label="Search phrases">
+      <select id="filterCat" aria-label="Filter by category"><option value="">All categories</option></select>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Phrase</th><th>Category</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="status" id="listStatus">Loading…</p>
+  </div>
+</div>
+</div>
+
+<script>
+const API = (location.protocol === 'http:' || location.protocol === 'https:')
+  ? '' : 'http://127.0.0.1:8000';
+let phrases = [], editingId = null;
+const $ = id => document.getElementById(id);
+
+async function api(path, options) {
+  const res = await fetch(API + path, {headers: {
+    'Content-Type': 'application/json',
+    'X-Admin-Password': sessionStorage.getItem('vb_admin_pw') || ''
+  }, ...options});
+  if (!res.ok) throw new Error('Request failed: ' + res.status);
+  return res.status === 204 ? null : res.json();
+}
+function say(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US';
+  speechSynthesis.speak(u);
+}
+function render() {
+  const q = $('search').value.trim().toLowerCase();
+  const cat = $('filterCat').value;
+  const shown = phrases.filter(p =>
+    (!cat || p.category === cat) && (!q || p.text.toLowerCase().includes(q)));
+  const tbody = $('rows'); tbody.innerHTML = '';
+  shown.forEach(p => {
+    const tr = document.createElement('tr');
+    const tdId = document.createElement('td'); tdId.textContent = p.id;
+    const tdText = document.createElement('td'); tdText.textContent = p.text;
+    const tdCat = document.createElement('td');
+    const catSpan = document.createElement('span'); catSpan.className = 'cat'; catSpan.textContent = p.category;
+    tdCat.appendChild(catSpan);
+    const tdAct = document.createElement('td');
+    const actions = document.createElement('div'); actions.className = 'actions';
+    const speak = document.createElement('button'); speak.textContent = 'Speak';
+    speak.addEventListener('click', () => say(p.text));
+    const edit = document.createElement('button'); edit.textContent = 'Edit';
+    edit.addEventListener('click', () => {
+      editingId = p.id;
+      $('phraseText').value = p.text; $('phraseCategory').value = p.category;
+      $('formTitle').textContent = 'Edit phrase #' + p.id;
+      $('submitBtn').textContent = 'Update phrase';
+      $('phraseText').focus(); window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+    const del = document.createElement('button'); del.textContent = 'Delete'; del.className = 'del';
+    del.addEventListener('click', async () => {
+      if (!confirm('Delete this phrase?\n\n"' + p.text + '"')) return;
+      await api('/api/phrases/' + p.id, {method: 'DELETE'});
+      load();
+    });
+    actions.append(speak, edit, del); tdAct.appendChild(actions);
+    tr.append(tdId, tdText, tdCat, tdAct); tbody.appendChild(tr);
+  });
+  $('listStatus').textContent = shown.length
+    ? 'Showing ' + shown.length + ' of ' + phrases.length + ' phrases.'
+    : 'No phrases match. Try a different search.';
+  $('statTotal').textContent = phrases.length;
+  $('statCats').textContent = new Set(phrases.map(p => p.category)).size;
+}
+async function load() {
+  try {
+    phrases = await api('/api/phrases');
+    const cats = [...new Set(phrases.map(p => p.category))].sort();
+    const sel = $('filterCat'); const keep = sel.value;
+    sel.innerHTML = '<option value="">All categories</option>';
+    cats.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+    sel.value = keep;
+    $('statHealth').textContent = 'Online';
+    render();
+  } catch (e) {
+    $('statHealth').textContent = 'Offline';
+    $('listStatus').textContent = 'Backend is not reachable. Start it with: python -m uvicorn backend.main:app --reload';
+  }
+}
+$('phraseForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const payload = JSON.stringify({text: $('phraseText').value.trim(), category: $('phraseCategory').value});
+  try {
+    if (editingId) await api('/api/phrases/' + editingId, {method: 'PUT', body: payload});
+    else await api('/api/phrases', {method: 'POST', body: payload});
+    editingId = null;
+    $('formTitle').textContent = 'Add a phrase';
+    $('submitBtn').textContent = 'Save phrase';
+    e.target.reset(); $('formStatus').textContent = 'Saved.';
+    load();
+  } catch (err) { $('formStatus').textContent = 'Could not save. Is the backend running?'; }
+});
+$('search').addEventListener('input', render);
+$('filterCat').addEventListener('change', render);
+async function unlock() {
+  try {
+    await api('/api/admin/check');
+    $('lock').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+    load();
+    return true;
+  } catch (e) { return false; }
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  sessionStorage.setItem('vb_admin_pw', $('loginPassword').value);
+  if (!(await unlock())) {
+    sessionStorage.removeItem('vb_admin_pw');
+    $('loginStatus').textContent = 'Wrong password, or ADMIN_PASSWORD is not set on the server.';
+  }
+});
+unlock();
+</script>
+</body>
+</html>

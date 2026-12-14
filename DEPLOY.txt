@@ -1,0 +1,39 @@
+Deploy VoiceBridge on Render (free)
+====================================
+
+1. Put this folder on GitHub
+   - Create a new repository on github.com (for example: voicebridge)
+   - In VS Code terminal, inside this folder:
+       git init
+       git add .
+       git commit -m "VoiceBridge fullstack"
+       git branch -M main
+       git remote add origin https://github.com/YOUR-USERNAME/voicebridge.git
+       git push -u origin main
+
+2. Create the web service on Render
+   - Go to render.com and sign up (GitHub login is easiest)
+   - New +  ->  Web Service  ->  connect your voicebridge repository
+   - Render reads render.yaml automatically. If it asks, use:
+       Build command:  pip install -r backend/requirements.txt
+       Start command:  python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+   - When Render asks for ADMIN_PASSWORD, type a strong password.
+     This protects /admin: only someone with this password can add,
+     edit or delete phrases. Do not put the password in the code.
+   - Choose the Free plan and click Deploy
+
+3. Open your site
+   - Render gives a URL like https://voicebridge.onrender.com
+   - Website:  https://voicebridge.onrender.com
+   - Admin:    https://voicebridge.onrender.com/admin
+   - API docs: https://voicebridge.onrender.com/docs
+
+Good to know
+------------
+- Free plan sleeps after inactivity, so the first open can take ~30-60 seconds.
+- The SQLite database sits on temporary disk: phrases can reset when the
+  service restarts or redeploys. Fine for a demo; for permanent data use a
+  hosted database (for example Postgres) later.
+- /admin is protected by ADMIN_PASSWORD. Reading phrases is public;
+  adding, editing and deleting need the password.
+- Every git push to main redeploys automatically.
