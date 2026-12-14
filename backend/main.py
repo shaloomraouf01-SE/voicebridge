@@ -21,7 +21,13 @@ from pydantic import BaseModel, Field, field_validator
 
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
-DB_PATH = BASE_DIR / "voicebridge.db"
+# On Vercel the filesystem is read-only except /tmp, so keep SQLite there.
+# (It resets on cold starts there; fine for a demo.)
+DB_PATH = (
+    Path("/tmp/voicebridge.db")
+    if os.environ.get("VERCEL")
+    else BASE_DIR / "voicebridge.db"
+)
 
 app = FastAPI(title="VoiceBridge API", version="1.0.0")
 
